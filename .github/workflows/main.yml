@@ -1,3 +1,68 @@
+name: Mohit_Simple_APK_Success
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Create Minimal Structure
+        run: |
+          # फोल्डर बनाना
+          mkdir -p app/src/main/java/com/mohit/calc
+          mkdir -p app/src/main/res/layout
+
+          # 1. Manifest
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.mohit.calc">
+            <application android:label="MohitCalc"><activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application>
+          </manifest>
+          EOF
+
+          # 2. Simple UI
+          cat << 'EOF' > app/src/main/res/layout/activity_main.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Success! Mohit App is Running" android:textSize="20sp"/></LinearLayout>
+          EOF
+
+          # 3. Code
+          cat << 'EOF' > app/src/main/java/com/mohit/calc/MainActivity.java
+          package com.mohit.calc;
+          import android.os.Bundle;
+          import androidx.appcompat.app.AppCompatActivity;
+          public class MainActivity extends AppCompatActivity { protected void onCreate(Bundle s) { super.onCreate(s); setContentView(R.layout.activity_main); } }
+          EOF
+
+          # 4. Fast Build Files
+          echo "include ':app'" > settings.gradle
+          echo "plugins { id 'com.android.application' version '8.1.0' apply false }" > build.gradle
+          cat << 'EOF' > app/build.gradle
+          plugins { id 'com.android.application' }
+          android { namespace 'com.mohit.calc'; compileSdk 33; defaultConfig { applicationId 'com.mohit.calc'; minSdk 24; targetSdk 33; versionCode 1; versionName '1.0' } }
+          dependencies { implementation 'androidx.appcompat:appcompat:1.6.1' }
+          EOF
+
+      - name: Quick Build
+        run: |
+          gradle wrapper --gradle-version 8.0
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Export APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mohit-Working-App
+          path: app/build/outputs/apk/debug/app-debug.apk
 name: Mohit_Ultimate_Calc_2026
 on: [push, workflow_dispatch]
 
